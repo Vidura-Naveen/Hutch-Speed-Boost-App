@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hutch Speed Booster & Keep-Alive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0D1117;
+      --card-bg: #161B22;
+      --card-border: #30363D;
+      --hutch-orange: #FF6600;
+      --boost-green: #00FF88;
+      --cyan-accent: #00E5FF;
+      --text-main: #F0F6FC;
+      --text-muted: #8B949E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: #090C10;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .header-icon {
+      background: rgba(255, 102, 0, 0.15);
+      color: var(--hutch-orange);
+      padding: 8px;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-main);
+    }
+
+    .badge {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FFA500;
+    }
+
+    .badge-dot.active {
+      background: var(--boost-green);
+      box-shadow: 0 0 10px var(--boost-green);
+    }
+
+    /* Pulsing Booster Button */
+    .boost-button-wrapper {
+      position: relative;
+      margin: 15px 0 35px 0;
+    }
+
+    .boost-button {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--hutch-orange), #CC3300);
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 25px rgba(255, 102, 0, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+    }
+
+    .boost-button.active {
+      background: radial-gradient(circle, #00E676, #00A844);
+      box-shadow: 0 0 45px rgba(0, 230, 118, 0.6);
+      animation: pulseRing 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .boost-icon {
+      font-size: 3rem;
+      margin-bottom: 4px;
+    }
+
+    .boost-text {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    .stat-lbl {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-top: 2px;
+
+    }
+
+    /* Settings Card */
+    .settings-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .slider {
+      width: 100%;
+      accent-color: var(--hutch-orange);
+      margin-bottom: 14px;
+    }
+
+    .url-input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: #0D1117;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+    }
+
+    .btn-save {
+      background: var(--hutch-orange);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Logs Container */
+    .logs-title {
+      width: 100%;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .logs-box {
+      width: 100%;
+      height: 140px;
+      background: #05070A;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      color: #A3B3C2;
+    }
+
+    .log-item.success { color: var(--boost-green); }
+    .log-item.fail { color: #FF5252; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <div class="header-icon">⚡</div>
+      <div class="header-title">HUTCH SPEED BOOST</div>
+    </div>
+
+    <div class="badge">
+      <div class="badge-dot" id="statusDot"></div>
+      <span id="targetDisplay">https://oneapp.hutch.lk</span>
+    </div>
+
+    <div class="boost-button-wrapper">
+      <button class="boost-button" id="boostBtn" onclick="toggleBoost()">
+        <div class="boost-icon" id="boostIcon">▶</div>
+        <div class="boost-text" id="boostText">START BOOST</div>
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div style="color: var(--cyan-accent);">⚡</div>
+        <div class="stat-val" id="latVal">--</div>
+        <div class="stat-lbl">LATENCY</div>
+      </div>
+      <div class="stat-card">
+        <div style="color: #FFD600;">🔄</div>
+        <div class="stat-val" id="pingVal">0</div>
+        <div class="stat-lbl">TOTAL PINGS</div>
+      </div>
+      <div class="stat-card">
+        <div style="color: var(--boost-green);">✓</div>
+        <div class="stat-val" id="succVal">0</div>
+        <div class="stat-lbl">SUCCESS</div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-header">
+        <span>Ping Interval</span>
+        <span id="intervalLabel" style="color: var(--hutch-orange);">2s</span>
+      </div>
+      <input type="range" class="slider" id="intervalSlider" min="1" max="10" value="2" oninput="updateInterval(this.value)">
+
+      <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;">Target Host URL</div>
+      <div class="url-input-group">
+        <input type="text" class="url-input" id="urlInput" value="https://oneapp.hutch.lk">
+        <button class="btn-save" onclick="updateUrl()">Save</button>
+      </div>
+    </div>
+
+    <div class="logs-title">LIVE PACKET LOGS</div>
+    <div class="logs-box" id="logsBox">
+      <div style="color: var(--text-muted); text-align: center; margin-top: 45px;">
+        Tap START BOOST to trigger keep-alive packets
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isBoosting = false;
+    let timerId = null;
+    let targetUrl = 'https://oneapp.hutch.lk';
+    let intervalSec = 2;
+    let totalPings = 0;
+    let successPings = 0;
+
+    function toggleBoost() {
+      isBoosting = !isBoosting;
+      const btn = document.getElementById('boostBtn');
+      const icon = document.getElementById('boostIcon');
+      const text = document.getElementById('boostText');
+      const dot = document.getElementById('statusDot');
+
+      if (isBoosting) {
+        btn.classList.add('active');
+        icon.textContent = '⏸';
+        text.textContent = 'BOOSTING';
+        dot.classList.add('active');
+        executePing();
+        timerId = setInterval(executePing, intervalSec * 1000);
+      } else {
+        btn.classList.remove('active');
+        icon.textContent = '▶';
+        text.textContent = 'START BOOST';
+        dot.classList.remove('active');
+        if (timerId) clearInterval(timerId);
+      }
+    }
+
+    function updateInterval(val) {
+      intervalSec = parseInt(val);
+      document.getElementById('intervalLabel').textContent = val + 's';
+      if (isBoosting) {
+        clearInterval(timerId);
+        timerId = setInterval(executePing, intervalSec * 1000);
+      }
+    }
+
+    function updateUrl() {
+      let val = document.getElementById('urlInput').value.trim();
+      if (!val.startsWith('http://') && !val.startsWith('https://')) {
+        val = 'https://' + val;
+      }
+      targetUrl = val;
+      document.getElementById('targetDisplay').textContent = targetUrl;
+      alert('Target URL updated to: ' + targetUrl);
+    }
+
+    async function executePing() {
+      const startTime = performance.now();
+      totalPings++;
+      let isSuccess = false;
+      let latency = 0;
+
+      try {
+        // Use no-cors mode to allow sending pings to any domain without CORS blocking
+        await fetch(targetUrl + '?t=' + Date.now(), { method: 'HEAD', mode: 'no-cors' });
+        latency = Math.round(performance.now() - startTime);
+        isSuccess = true;
+        successPings++;
+      } catch (e) {
+        latency = Math.round(performance.now() - startTime);
+        // Fallback fetch mode
+        try {
+          await fetch(targetUrl, { method: 'GET', mode: 'no-cors' });
+          isSuccess = true;
+          successPings++;
+        } catch(e2) {
+          isSuccess = false;
+        }
+      }
+
+      document.getElementById('pingVal').textContent = totalPings;
+      document.getElementById('succVal').textContent = successPings;
+      document.getElementById('latVal').textContent = latency + ' ms';
+
+      addLog(targetUrl, latency, isSuccess);
+    }
+
+    function addLog(url, latency, isSuccess) {
+      const logsBox = document.getElementById('logsBox');
+      if (totalPings === 1) logsBox.innerHTML = ''; // Clear placeholder on first ping
+
+      const timeStr = new Date().toLocaleTimeString();
+      const logItem = document.createElement('div');
+      logItem.className = 'log-item ' + (isSuccess ? 'success' : 'fail');
+      logItem.innerHTML = `<span>[${timeStr}] ${url}</span><span>${latency}ms</span>`;
+      
+      logsBox.insertBefore(logItem, logsBox.firstChild);
+      if (logsBox.children.length > 30) {
+        logsBox.removeChild(logsBox.lastChild);
+      }
+    }
+  </script>
+</body>
+</html>
